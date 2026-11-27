@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Setra: antrenman, beslenme, su, adım, kilo ve performans analizini tek yerde yap.">
+    <title>Setra | Spor, Diyet & Performans Takibi</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. GİRİŞ / KAYIT / ŞİFRE SIFIRLAMA EKRANI -->
+    <section id="auth-section">
+        <div class="auth-card">
+            <h1>Set<span>ra</span></h1>
+            <p class="subtitle">Antrenman, beslenme ve gelişim takibin tek yerde</p>
+
+            <div id="auth-tabs" class="auth-tabs">
+                <button type="button" id="tab-show-login" class="auth-tab-btn active">Giriş Yap</button>
+                <button type="button" id="tab-show-register" class="auth-tab-btn">Kayıt Ol</button>
+            </div>
+
+            <!-- A) GİRİŞ YAP FORMU -->
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">E-posta veya Kullanıcı Adı</label>
+                    <input type="text" id="login-email" placeholder="ornek@mail.com" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Şifre</label>
+                    <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+                <div class="auth-extra-row">
+                    <button type="button" id="open-forgot-btn" class="link-btn">Şifremi Unuttum</button>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Giriş Yap</button>
+            </form>
+
+            <!-- B) YENİ KULLANICI KAYIT FORMU -->
+            <form id="register-form" class="hidden">
+                <div class="form-group">
+                    <label for="reg-email">E-posta veya Kullanıcı Adı</label>
+                    <input type="text" id="reg-email" placeholder="ornek@mail.com" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Şifre</label>
+                    <input type="password" id="reg-password" placeholder="En az 8 karakter" minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password-confirm">Şifre (Tekrar)</label>
+                    <input type="password" id="reg-password-confirm" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Hesap Oluştur</button>
+            </form>
+
+            <!-- C) ŞİFREMİ UNUTTUM -->
+            <div id="forgot-wrapper" class="hidden">
+                <form id="forgot-step-email">
+                    <p class="auth-hint" style="margin-top:0; margin-bottom:14px;">Kayıtlı e-posta adresini gir, doğrulama kodunu gönderelim.</p>
+                    <div class="form-group">
+                        <label for="forgot-email">E-posta Adresi</label>
+                        <input type="email" id="forgot-email" placeholder="ornek@mail.com" required>
+                    </div>
+                    <button type="submit" id="send-code-btn" class="btn btn-primary full-width">Doğrulama Kodu Gönder</button>
+                </form>
+
+                <div id="forgot-step-code" class="hidden">
+                    <p class="auth-hint" style="margin-top:0; margin-bottom:14px;">
+                        <strong id="sent-email-display" style="color:var(--accent);"></strong> adresine gönderilen 6 haneli kodu gir:
+                    </p>
+                    <div class="form-group">
+                        <input type="text" id="otp-code-input" class="otp-input" placeholder="••••••" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+                        <small id="otp-status-msg" style="display:block; text-align:center; margin-top:8px; color:var(--text-secondary); font-size:0.8rem;">Kod tamamlandığında otomatik kontrol edilir</small>
+                    </div>
+                    <button type="button" id="resend-code-btn" class="link-btn" style="display:block; margin: 0 auto 12px auto;">Kodu Tekrar Gönder</button>
+                </div>
+
+                <form id="forgot-step-newpass" class="hidden">
+                    <p class="auth-hint" style="margin-top:0; margin-bottom:14px; color:var(--accent);">✅ Kod doğrulandı! Yeni şifreni belirleyebilirsin.</p>
+                    <div class="form-group">
+                        <label for="forgot-new-password">Yeni Şifre</label>
+                        <input type="password" id="forgot-new-password" placeholder="En az 8 karakter" minlength="8" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="forgot-new-password-confirm">Yeni Şifre (Tekrar)</label>
+                        <input type="password" id="forgot-new-password-confirm" placeholder="••••••••" minlength="8" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width">Şifreyi Güncelle</button>
+                </form>
+
+                <button type="button" id="back-to-login-btn" class="btn btn-outline full-width" style="margin-top:10px;">← Giriş Ekranına Dön</button>
+            </div>
+
+            <footer class="auth-footer">
+                <span>Setra</span> • Geliştirici: <strong>İbrahim Kerim Tatar</strong>
+            </footer>
+        </div>
+    </section>
+
+    <!-- 2. ANA UYGULAMA DÜZENİ -->
+    <div id="app-section" class="app-layout hidden">
+        
+        <!-- MOBİL ÜST TARİH BARI (<900px) -->
+        <header class="mobile-top-bar">
+            <div class="brand-sm">Set<span>ra</span></div>
+            <div class="mobile-date-controls">
+                <button type="button" class="btn btn-outline btn-sm prev-day-trigger">◀</button>
+                <input type="date" id="mobile-active-date">
+                <button type="button" class="btn btn-outline btn-sm next-day-trigger">▶</button>
+                <button type="button" class="btn btn-outline btn-sm today-trigger">Bugün</button>
+            </div>
+            <button type="button" id="mobile-locker-btn" class="btn btn-outline btn-sm" title="Soyunma Odası">🚪</button>
+        </header>
+
+        <!-- ANA İÇERİK ALANI -->
+        <main class="main-content">
+            
+            <!-- Üst Karşılama & Aylık Rozet -->
+            <header class="dashboard-header">
+                <div>
+                    <h2 id="header-date-title">27 Kasım 2026</h2>
+                    <p class="subtitle-left">Günlük antrenman ve beslenme dökümü</p>
+                </div>
+                <div class="header-right-badges">
+                    <button type="button" id="header-athlete-pill" class="athlete-header-pill" title="Soyunma Odasını Aç">
+                        <span id="header-athlete-avatar" class="athlete-mini-avatar">SP</span>
+                        <span id="header-athlete-label" class="athlete-mini-email">Sporcu</span>
+                    </button>
+                    <div class="streak-badge">🔥 <span id="monthly-label">Bu Ay</span>: <span id="monthly-workout-count">0</span> Antrenman</div>
+                </div>
+            </header>
+
+            <!-- Üst Özet Kartları + Haftalık Aktivite Grafiği -->
+            <section class="top-dashboard-row">
+                <div class="summary-strip">
+                    <div class="summary-box">
+                        <span class="label">Antrenman</span>
+                        <strong id="summary-workout">Dinlenme</strong>
+                    </div>
+                    <div class="summary-box">
+                        <span class="label">Kalori</span>
+                        <strong id="summary-calories">0 / 2200 kcal</strong>
+                    </div>
+                    <div class="summary-box">
+                        <span class="label">Protein</span>
+                        <strong id="summary-protein">0 / 150 g</strong>
+                    </div>
+                    <div class="summary-box">
+                        <span class="label">Su</span>
+                        <strong id="summary-water">0 / 3000 ml</strong>
+                    </div>
+                </div>
+
+                <div class="weekly-activity-card">
+                    <div class="weekly-activity-header">
+                        <span class="label">📊 Son 7 Gün Aktivite (Set)</span>
+                        <strong id="weekly-total-sets-badge">0 Set</strong>
+                    </div>
+                    <div id="weekly-bar-chart" class="weekly-bar-chart"></div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 1: SPOR (VARSAYILAN AÇILIŞ)
+                 ========================================== -->
+            <section id="sport-module" class="module-content">
+                <div class="dashboard-grid">
+                    
+                    <!-- Sol Kolon: Antrenman, Rutinler & Set Girişi -->
+                    <div class="grid-col">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Günün Antrenmanı</h3>
+                                <button type="button" id="open-templates-modal" class="btn btn-outline btn-sm">📋 Rutinler</button>
+                            </div>
+                            <form id="workout-header-form" class="inline-form">
+                                <input type="text" id="workout-title" placeholder="Örn: Push / Göğüs & Triceps" maxlength="40" required>
+                                <button type="submit" class="btn btn-primary">Kaydet</button>
+                            </form>
+
+                            <!-- Aktif Rutin Rehberi (Şablon uygulanınca görünür) -->
+                            <div id="active-routine-banner" class="routine-guide-box hidden"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Set Ekle</h3>
+                                <button type="button" id="open-new-exercise-modal" class="btn btn-outline btn-sm">+ Yeni Hareket</button>
+                            </div>
+
+                            <form id="set-log-form">
+                                <div class="form-group">
+                                    <label for="exercise-select">Hareket Seç</label>
+                                    <div class="favorite-manage-row">
+                                        <select id="exercise-select" required>
+                                            <option value="">-- Hareket Seçin --</option>
+                                        </select>
+                                        <button type="button" id="edit-ex-btn" class="btn btn-outline btn-sm hidden" title="Hareketi Düzenle">✏️</button>
+                                        <button type="button" id="delete-ex-btn" class="btn btn-danger btn-sm hidden" title="Hareketi Sil">🗑️</button>
+                                    </div>
+                                    <div id="exercise-history-box" class="history-banner hidden"></div>
+                                </div>
+
+                                <div class="grid-2">
+                                    <div class="form-group">
+                                        <label for="weight-kg">Ağırlık (kg)</label>
+                                        <input type="number" id="weight-kg" step="0.5" min="0" placeholder="15" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="reps">Tekrar</label>
+                                        <input type="number" id="reps" min="1" placeholder="12" required>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary full-width">Seti Kaydet</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Seçili Günün Setleri</h3>
+                            <div id="workout-logs-list" class="log-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Kolon: Aylık Antrenman Takvimi & İstatistik -->
+                    <div class="grid-col">
+                        <div class="card">
+                            <div class="calendar-header">
+                                <button type="button" class="btn btn-outline btn-sm cal-prev-btn">◀</button>
+                                <h3 class="calendar-month-title" style="margin:0;">Kasım 2026</h3>
+                                <button type="button" class="btn btn-outline btn-sm cal-next-btn">▶</button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+                            </div>
+                            <div class="calendar-grid"></div>
+                            <div class="calendar-legend">
+                                <span><i class="dot done"></i> Antrenman Yapıldı</span>
+                                <span><i class="dot selected"></i> Seçili Gün</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Günlük Antrenman Özeti</h3>
+                            <div class="stats-mini-grid">
+                                <div class="stat-pill">
+                                    <span>Toplam Set</span>
+                                    <strong id="stat-total-sets">0 Set</strong>
+                                </div>
+                                <div class="stat-pill">
+                                    <span>Kaldırılan Toplam Yük</span>
+                                    <strong id="stat-total-volume">0 kg</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 2: DİYET & ADIM
+                 ========================================== -->
+            <section id="diet-module" class="module-content hidden">
+                <div class="dashboard-grid">
+                    
+                    <div class="grid-col">
+                        <div class="card water-card">
+                            <div class="water-info">
+                                <h3>💧 Su Takibi</h3>
+                                <span id="water-progress-text">0 / 3000 ml</span>
+                            </div>
+                            <div class="water-actions">
+                                <button type="button" class="btn btn-outline water-add-btn" data-amount="-250" title="Yanlış girdiysen geri al">−250 ml</button>
+                                <button type="button" class="btn btn-outline water-add-btn" data-amount="250">+250 ml</button>
+                                <button type="button" class="btn btn-outline water-add-btn" data-amount="500">+500 ml</button>
+                                <button type="button" id="water-reset-btn" class="btn btn-danger" title="Seçili günün suyunu sıfırla">Sıfırla</button>
+                            </div>
+                        </div>
+
+                        <div class="card water-card">
+                            <div class="water-info">
+                                <h3>👟 Adım Takibi</h3>
+                                <span id="steps-progress-text">0 / 10000 adım</span>
+                            </div>
+                            <div class="water-actions" style="margin-bottom:10px;">
+                                <button type="button" class="btn btn-outline step-add-btn" data-amount="-1000">−1.000</button>
+                                <button type="button" class="btn btn-outline step-add-btn" data-amount="1000">+1.000</button>
+                                <button type="button" class="btn btn-outline step-add-btn" data-amount="2500">+2.500</button>
+                                <button type="button" class="btn btn-outline step-add-btn" data-amount="5000">+5.000</button>
+                                <button type="button" id="steps-reset-btn" class="btn btn-danger" title="Seçili günün adımını sıfırla">Sıfırla</button>
+                            </div>
+                            <form id="steps-set-form" class="inline-form" style="margin-top:4px;">
+                                <input type="number" id="steps-manual-input" min="0" max="200000" placeholder="Toplam adım gir (Örn: 8500)">
+                                <button type="submit" class="btn btn-primary btn-sm">Ayarla</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Öğün Ekle</h3>
+                            <form id="meal-item-form">
+                                <div class="form-group">
+                                    <label for="meal-type">Öğün</label>
+                                    <select id="meal-type" required>
+                                        <option value="Kahvaltı">Kahvaltı</option>
+                                        <option value="Öğle">Öğle</option>
+                                        <option value="Akşam">Akşam</option>
+                                        <option value="Ara Öğün">Ara Öğün</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="favorite-meals">Favorilerden Hızlı Seç</label>
+                                    <div class="favorite-manage-row">
+                                        <select id="favorite-meals">
+                                            <option value="">-- Hızlı Seçim --</option>
+                                        </select>
+                                        <button type="button" id="edit-fav-btn" class="btn btn-outline btn-sm hidden" title="Düzenle">✏️</button>
+                                        <button type="button" id="delete-fav-btn" class="btn btn-danger btn-sm hidden" title="Sil">🗑️</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="food-name">Besin / Yemek Adı</label>
+                                    <input type="text" id="food-name" placeholder="Örn: Protein Pancake (3 Katlı)" required>
+                                </div>
+
+                                <label class="checkbox-label unknown-macro-toggle">
+                                    <input type="checkbox" id="unknown-macros-checkbox"> Kalori ve makro değerlerini bilmiyorum (Sadece isim kaydet)
+                                </label>
+
+                                <div id="macro-inputs-wrapper" class="grid-4">
+                                    <div class="form-group">
+                                        <label for="calories">Kalori</label>
+                                        <input type="number" id="calories" placeholder="450" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="protein">Protein (g)</label>
+                                        <input type="number" id="protein" step="0.1" placeholder="45" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="carbs">Karb (g)</label>
+                                        <input type="number" id="carbs" step="0.1" placeholder="50" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fat">Yağ (g)</label>
+                                        <input type="number" id="fat" step="0.1" placeholder="8" required>
+                                    </div>
+                                </div>
+
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="save-as-favorite"> Sık yenenlere kaydet (Favori)
+                                </label>
+
+                                <button type="submit" class="btn btn-primary full-width">Öğüne Ekle</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="grid-col">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Günlük Hedefler</h3>
+                                    <small id="goal-scope-indicator" style="color:var(--text-secondary); font-size:0.78rem;">Genel varsayılan hedefler aktif</small>
+                                </div>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <button type="button" id="clear-daily-goal-btn" class="btn btn-danger btn-sm hidden" title="Bu güne özel hedefi kaldırıp varsayılana dön">Güne Özel Kaldır</button>
+                                    <button type="button" id="toggle-goals-btn" class="btn btn-outline btn-sm">⚙️ Hedefleri Düzenle</button>
+                                </div>
+                            </div>
+
+                            <form id="goals-form" class="goals-editor hidden">
+                                <div class="grid-3">
+                                    <div class="form-group">
+                                        <label for="goal-cal">Kalori (kcal)</label>
+                                        <input type="number" id="goal-cal" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goal-water">Su (ml)</label>
+                                        <input type="number" id="goal-water" step="100" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goal-steps">Adım Hedefi</label>
+                                        <input type="number" id="goal-steps" step="500" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="grid-3">
+                                    <div class="form-group">
+                                        <label for="goal-pro">Protein (g)</label>
+                                        <input type="number" id="goal-pro" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goal-carb">Karb (g)</label>
+                                        <input type="number" id="goal-carb" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="goal-fat">Yağ (g)</label>
+                                        <input type="number" id="goal-fat" required>
+                                    </div>
+                                </div>
+
+                                <label class="checkbox-label" style="margin-bottom:12px;">
+                                    <input type="checkbox" id="only-for-date-checkbox">
+                                    Sadece seçili güne uygula (Refeed / Dinlenme günü vb. — diğer günler değişmez)
+                                </label>
+
+                                <button type="submit" class="btn btn-primary btn-sm full-width">Hedefleri Güncelle</button>
+                            </form>
+
+                            <div class="macro-bars">
+                                <div class="macro-row">
+                                    <div class="macro-label"><span>Kalori</span><span id="bar-cal-text">0 / 2200 kcal</span></div>
+                                    <div class="progress-track"><div id="bar-cal-fill" class="progress-fill cal"></div></div>
+                                </div>
+                                <div class="macro-row">
+                                    <div class="macro-label"><span>Protein</span><span id="bar-pro-text">0 / 150 g</span></div>
+                                    <div class="progress-track"><div id="bar-pro-fill" class="progress-fill pro"></div></div>
+                                </div>
+                                <div class="macro-row">
+                                    <div class="macro-label"><span>Karbonhidrat</span><span id="bar-carb-text">0 / 200 g</span></div>
+                                    <div class="progress-track"><div id="bar-carb-fill" class="progress-fill carb"></div></div>
+                                </div>
+                                <div class="macro-row">
+                                    <div class="macro-label"><span>Yağ</span><span id="bar-fat-text">0 / 70 g</span></div>
+                                    <div class="progress-track"><div id="bar-fat-fill" class="progress-fill fat"></div></div>
+                                </div>
+                                <div class="macro-row">
+                                    <div class="macro-label"><span>Adım</span><span id="bar-steps-text">0 / 10000 adım</span></div>
+                                    <div class="progress-track"><div id="bar-steps-fill" class="progress-fill water"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Seçili Günde Yenenler</h3>
+                            <div id="meal-logs-list" class="log-list"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 3: KİLO & GÜNLÜK NOTLAR
+                 ========================================== -->
+            <section id="weight-module" class="module-content hidden">
+                <div class="dashboard-grid">
+                    
+                    <div class="grid-col">
+                        <div class="card">
+                            <h3>Seçili Günün Kilosu</h3>
+                            <form id="weight-form" class="inline-form">
+                                <input type="number" id="body-weight-input" step="0.1" min="20" max="400" placeholder="Örn: 78.4" required>
+                                <button type="submit" class="btn btn-primary">Kaydet</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>📝 Günün Notu & Hissettiklerin</h3>
+                            <p class="subtitle-left" style="margin-bottom:10px;">Seçili tarihe ait form, enerji veya değişim notun:</p>
+                            <form id="daily-note-form">
+                                <div class="form-group">
+                                    <textarea id="daily-note-input" rows="4" placeholder="Örn: Sabah aç karnına form çok kuru görünüyordu, antrenmanda pump harikaydı..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary full-width">Notu Kaydet</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>Kilo Özeti</h3>
+                            <div class="stats-mini-grid">
+                                <div class="stat-pill">
+                                    <span>İlk Kayıt</span>
+                                    <strong id="weight-start">-- kg</strong>
+                                </div>
+                                <div class="stat-pill">
+                                    <span>Son Kayıt</span>
+                                    <strong id="weight-current">-- kg</strong>
+                                </div>
+                                <div class="stat-pill">
+                                    <span>Değişim</span>
+                                    <strong id="weight-diff">0.0 kg</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-col">
+                        <div class="card">
+                            <h3>📈 Kilo Gelişim Grafiği</h3>
+                            <div id="weight-chart-container" class="weight-chart-box"></div>
+                        </div>
+
+                        <div class="card">
+                            <h3>📖 Gelişim Günlüğü (Tüm Notlar)</h3>
+                            <div id="notes-history-list" class="log-list"></div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Kilo Geçmişi</h3>
+                            <div id="weight-history-list" class="log-list"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 4: HAREKET BAZLI 1RM & GÜÇ GELİŞİM ANALİZİ
+                 ========================================== -->
+            <section id="progress-module" class="module-content hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📈 Hareket Bazlı Güç & 1RM Gelişim Analizi</h3>
+                        <span class="badge-unknown">Epley 1RM Formülü</span>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom:16px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="progress-exercise-select">Analiz Edilecek Hareket</label>
+                            <select id="progress-exercise-select">
+                                <option value="">-- Hareket Seçin --</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="progress-metric-select">Grafik Metriği</label>
+                            <select id="progress-metric-select">
+                                <option value="e1rm">Tahmini 1RM (Maksimum Tekrar Gücü)</option>
+                                <option value="max_weight">Seans En Ağır Set (kg)</option>
+                                <option value="volume">Seans Toplam Hacmi (kg)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="stats-mini-grid" style="margin-bottom:16px;">
+                        <div class="stat-pill">
+                            <span>Başlangıç Değeri</span>
+                            <strong id="prog-stat-start">--</strong>
+                        </div>
+                        <div class="stat-pill">
+                            <span>Son Seans</span>
+                            <strong id="prog-stat-latest">--</strong>
+                        </div>
+                        <div class="stat-pill">
+                            <span>Tüm Zamanlar Rekoru</span>
+                            <strong id="prog-stat-best" style="color:var(--accent);">--</strong>
+                        </div>
+                        <div class="stat-pill">
+                            <span>Net Gelişim</span>
+                            <strong id="prog-stat-diff">--</strong>
+                        </div>
+                    </div>
+
+                    <div id="progress-chart-container" class="weight-chart-box" style="min-height:230px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Seans Geçmişi (Kronolojik)</h3>
+                    <div id="progress-sessions-list" class="log-list"></div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 5: GÜNÜN ÖZETİ (TAM RAPOR)
+                 ========================================== -->
+            <section id="overview-module" class="module-content hidden">
+                
+                <div class="card">
+                    <h3>📊 Günlük Beslenme, Hidrasyon & Adım Dağılımı</h3>
+                    <div class="ov-macro-grid">
+                        <div class="ov-macro-card">
+                            <span class="label">🔥 Kalori</span>
+                            <strong id="ov-cal-val">0 / 2200 kcal</strong>
+                            <div class="progress-track"><div id="ov-cal-bar" class="progress-fill cal"></div></div>
+                        </div>
+                        <div class="ov-macro-card">
+                            <span class="label">🥩 Protein</span>
+                            <strong id="ov-pro-val">0 / 150 g</strong>
+                            <div class="progress-track"><div id="ov-pro-bar" class="progress-fill pro"></div></div>
+                        </div>
+                        <div class="ov-macro-card">
+                            <span class="label">🍚 Karbonhidrat</span>
+                            <strong id="ov-carb-val">0 / 200 g</strong>
+                            <div class="progress-track"><div id="ov-carb-bar" class="progress-fill carb"></div></div>
+                        </div>
+                        <div class="ov-macro-card">
+                            <span class="label">🥑 Yağ</span>
+                            <strong id="ov-fat-val">0 / 70 g</strong>
+                            <div class="progress-track"><div id="ov-fat-bar" class="progress-fill fat"></div></div>
+                        </div>
+                        <div class="ov-macro-card">
+                            <span class="label">💧 Su</span>
+                            <strong id="ov-water-val">0 / 3000 ml</strong>
+                            <div class="progress-track"><div id="ov-water-bar" class="progress-fill water"></div></div>
+                        </div>
+                        <div class="ov-macro-card">
+                            <span class="label">👟 Adım</span>
+                            <strong id="ov-steps-val">0 / 10000 adım</strong>
+                            <div class="progress-track"><div id="ov-steps-bar" class="progress-fill water"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="grid-col">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🏋️ Günün Antrenmanı</h3>
+                                <span id="ov-workout-badge" class="badge-unknown">Dinlenme</span>
+                            </div>
+                            <div id="ov-workout-details" class="log-list"></div>
+                        </div>
+
+                        <div class="card">
+                            <h3>📝 Günün Notu & Kilo</h3>
+                            <div class="ov-meta-row">
+                                <span>Tartı Kaydı:</span>
+                                <strong id="ov-weight-text">Girilmedi</strong>
+                            </div>
+                            <div id="ov-note-box" class="ov-note-content">
+                                Bu güne ait not yazılmamış.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-col">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🍽️ Tüketilen Öğünler</h3>
+                                <span id="ov-meal-count-badge" class="badge-unknown">0 Öğün</span>
+                            </div>
+                            <div id="ov-meals-list" class="log-list"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="calendar-header">
+                                <button type="button" class="btn btn-outline btn-sm cal-prev-btn">◀</button>
+                                <h3 class="calendar-month-title" style="margin:0;">Kasım 2026</h3>
+                                <button type="button" class="btn btn-outline btn-sm cal-next-btn">▶</button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+                            </div>
+                            <div class="calendar-grid"></div>
+                            <div class="calendar-legend">
+                                <span><i class="dot done"></i> Antrenman Yapıldı</span>
+                                <span><i class="dot selected"></i> Seçili Gün</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 MODÜL 6: SOYUNMA ODASI (ŞİFRE, YEDEKLEME & HESAP)
+                 ========================================== -->
+            <section id="locker-module" class="module-content hidden">
+                <div class="dashboard-grid">
+                    
+                    <!-- Sol Kart: Şifre Değiştirme -->
+                    <div class="card">
+                        <h3>🔐 Şifre Değiştir</h3>
+                        <p class="subtitle-left" style="margin-bottom:16px;">
+                            Hesap güvenliğin için mevcut şifreni doğrulayarak yeni şifre belirleyebilirsin.
+                        </p>
+                        <form id="change-password-form">
+                            <div class="form-group">
+                                <label for="current-password">Mevcut Şifre</label>
+                                <input type="password" id="current-password" placeholder="••••••••" autocomplete="current-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-account-password">Yeni Şifre</label>
+                                <input type="password" id="new-account-password" placeholder="En az 8 karakter" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-account-password">Yeni Şifre (Tekrar)</label>
+                                <input type="password" id="confirm-account-password" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <button type="submit" id="change-password-btn" class="btn btn-primary full-width">Şifreyi Güncelle</button>
+                        </form>
+                    </div>
+
+                    <!-- Sağ Kart: Veri Dışa Aktarma & Oturum / Hesap Yönetimi -->
+                    <div class="grid-col">
+                        <div class="card">
+                            <h3>📦 Verilerimi Dışa Aktar (Yedek)</h3>
+                            <p class="subtitle-left" style="margin-bottom:14px;">
+                                Tüm antrenman setlerini, beslenme kayıtlarını, kilo geçmişini ve notlarını cihazına indir.
+                            </p>
+                            <div class="locker-actions">
+                                <button type="button" id="export-json-btn" class="btn btn-outline full-width">
+                                    📥 Tam Yedek İndir (JSON)
+                                </button>
+                                <button type="button" id="export-csv-btn" class="btn btn-outline full-width">
+                                    📊 Antrenman & Beslenme Tablosu (CSV)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card locker-exit-card">
+                            <h3>🚪 Oturum & Hesap Yönetimi</h3>
+                            <p class="subtitle-left" style="margin-bottom:14px;">
+                                Oturumunu kapatabilir veya hesabını tüm verileriyle kalıcı olarak silebilirsin.
+                            </p>
+
+                            <div class="locker-actions">
+                                <button type="button" id="logout-btn" class="btn btn-locker-exit full-width">
+                                    🚪 Çıkış Yap
+                                </button>
+                                <button type="button" id="delete-account-btn" class="btn btn-locker-delete full-width">
+                                    🗑️ Hesabı Kalıcı Olarak Sil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SAYFA ALT İMZASI -->
+            <footer class="app-footer">
+                <span>Setra</span> • Geliştirici: <strong>İbrahim Kerim Tatar</strong>
+            </footer>
+        </main>
+
+        <!-- SOL NAVİGASYON BARI -->
+        <aside class="left-sidebar">
+            <div class="sidebar-top">
+                <div class="brand">Set<span>ra</span></div>
+                
+                <div class="date-picker-wrapper">
+                    <label for="active-date">Aktif Tarih</label>
+                    <div class="date-nav-row">
+                        <button type="button" class="btn btn-outline btn-sm prev-day-trigger" title="Önceki Gün">◀</button>
+                        <input type="date" id="active-date">
+                        <button type="button" class="btn btn-outline btn-sm next-day-trigger" title="Sonraki Gün">▶</button>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm full-width today-trigger" style="margin-top:8px;">Bugüne Dön</button>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="tab-btn active" data-target="sport-module">
+                    <span class="nav-icon">🏋️</span>
+                    <span class="nav-text">Spor</span>
+                </button>
+                <button class="tab-btn" data-target="diet-module">
+                    <span class="nav-icon">🥗</span>
+                    <span class="nav-text">Diyet</span>
+                </button>
+                <button class="tab-btn" data-target="weight-module">
+                    <span class="nav-icon">⚖️</span>
+                    <span class="nav-text">Kilo & Günlük</span>
+                </button>
+                <button class="tab-btn" data-target="progress-module">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">Gelişim</span>
+                </button>
+                <button class="tab-btn" data-target="overview-module">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">Özet</span>
+                </button>
+                <button class="tab-btn" data-target="locker-module">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">Soyunma Odası</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button type="button" id="sidebar-locker-btn" class="sidebar-athlete-btn">
+                    <span id="sidebar-athlete-avatar" class="athlete-mini-avatar">SP</span>
+                    <div class="sidebar-athlete-text">
+                        <span id="sidebar-athlete-email">Sporcu</span>
+                        <small>Soyunma Odası</small>
+                    </div>
+                </button>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- YENİ HAREKET EKLEME MODALI -->
+    <div id="new-exercise-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Yeni Hareket Tanımla</h3>
+            <form id="new-exercise-form">
+                <div class="form-group">
+                    <label for="new-ex-name">Hareket Adı</label>
+                    <input type="text" id="new-ex-name" placeholder="Örn: Hammer Curl" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-ex-muscle">Bölge</label>
+                    <select id="new-ex-muscle" required>
+                        <option value="Göğüs">Göğüs</option>
+                        <option value="Sırt">Sırt</option>
+                        <option value="Omuz">Omuz</option>
+                        <option value="Biceps">Biceps</option>
+                        <option value="Triceps">Triceps</option>
+                        <option value="Bacak">Bacak</option>
+                        <option value="Karın">Karın</option>
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="close-modal-btn" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HAREKET DÜZENLEME MODALI -->
+    <div id="edit-exercise-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Özel Hareketi Düzenle</h3>
+            <form id="edit-exercise-form">
+                <input type="hidden" id="edit-ex-id">
+                <div class="form-group">
+                    <label for="edit-ex-name">Hareket Adı</label>
+                    <input type="text" id="edit-ex-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-ex-muscle">Bölge</label>
+                    <select id="edit-ex-muscle" required>
+                        <option value="Göğüs">Göğüs</option>
+                        <option value="Sırt">Sırt</option>
+                        <option value="Omuz">Omuz</option>
+                        <option value="Biceps">Biceps</option>
+                        <option value="Triceps">Triceps</option>
+                        <option value="Bacak">Bacak</option>
+                        <option value="Karın">Karın</option>
+                    </select>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="close-edit-ex-btn" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SET DÜZENLEME MODALI -->
+    <div id="edit-set-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Seti Düzenle</h3>
+            <p id="edit-set-subtitle" class="subtitle-left" style="margin-bottom:14px;"></p>
+            <form id="edit-set-form">
+                <input type="hidden" id="edit-set-id">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="edit-set-weight">Ağırlık (kg)</label>
+                        <input type="number" id="edit-set-weight" step="0.5" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-set-reps">Tekrar</label>
+                        <input type="number" id="edit-set-reps" min="1" required>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="close-edit-set-btn" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ANTRENMAN ŞABLONLARI (RUTİNLER) MODALI -->
+    <div id="templates-modal" class="modal hidden">
+        <div class="modal-content modal-lg">
+            <div class="card-header">
+                <h3>📋 Antrenman Rutinleri (Şablonlar)</h3>
+                <button type="button" id="close-templates-btn" class="btn btn-outline btn-sm">✕</button>
+            </div>
+
+            <!-- Kayıtlı Rutinler Listesi -->
+            <div id="templates-list" class="log-list" style="margin-bottom:18px;"></div>
+
+            <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;">
+
+            <!-- Yeni Rutin Oluşturma Formu -->
+            <h4 style="font-size:0.96rem; margin-bottom:10px; color:var(--accent);">+ Yeni Rutin Oluştur</h4>
+            <form id="create-template-form">
+                <div class="form-group">
+                    <label for="tpl-name">Rutin Adı</label>
+                    <input type="text" id="tpl-name" placeholder="Örn: Push Günü (Göğüs / Omuz / Triceps)" maxlength="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Rutine Hareket Ekle</label>
+                    <div class="tpl-builder-row">
+                        <select id="tpl-exercise-picker">
+                            <option value="">-- Hareket Seç --</option>
+                        </select>
+                        <input type="number" id="tpl-target-sets" value="3" min="1" max="15" title="Hedef Set">
+                        <button type="button" id="tpl-add-item-btn" class="btn btn-outline">Ekle</button>
+                    </div>
+                </div>
+
+                <div id="tpl-draft-items" class="log-list" style="margin-bottom:14px;"></div>
+
+                <button type="submit" class="btn btn-primary full-width">Rutini Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FAVORİ ÖĞÜN DÜZENLEME MODALI -->
+    <div id="edit-favorite-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Favori Öğünü Düzenle</h3>
+            <form id="edit-favorite-form">
+                <input type="hidden" id="edit-fav-index">
+                <div class="form-group">
+                    <label for="edit-fav-name">Yemek Adı</label>
+                    <input type="text" id="edit-fav-name" required>
+                </div>
+                <label class="checkbox-label unknown-macro-toggle">
+                    <input type="checkbox" id="edit-fav-unknown"> Makro değerleri bilinmiyor
+                </label>
+                <div id="edit-fav-macros-wrapper" class="grid-2">
+                    <div class="form-group">
+                        <label for="edit-fav-cal">Kalori</label>
+                        <input type="number" id="edit-fav-cal">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-fav-pro">Protein (g)</label>
+                        <input type="number" id="edit-fav-pro" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-fav-carb">Karb (g)</label>
+                        <input type="number" id="edit-fav-carb" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-fav-fat">Yağ (g)</label>
+                        <input type="number" id="edit-fav-fat" step="0.1">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="close-edit-fav-btn" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- KAYITLI ÖĞÜN DÜZENLEME MODALI -->
+    <div id="edit-meal-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Öğünü Düzenle</h3>
+            <form id="edit-meal-form">
+                <input type="hidden" id="edit-meal-id">
+                <div class="form-group">
+                    <label for="edit-meal-type">Öğün</label>
+                    <select id="edit-meal-type" required>
+                        <option value="Kahvaltı">Kahvaltı</option>
+                        <option value="Öğle">Öğle</option>
+                        <option value="Akşam">Akşam</option>
+                        <option value="Ara Öğün">Ara Öğün</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-meal-name">Besin / Yemek Adı</label>
+                    <input type="text" id="edit-meal-name" required>
+                </div>
+                <label class="checkbox-label unknown-macro-toggle">
+                    <input type="checkbox" id="edit-meal-unknown"> Makro değerleri bilinmiyor
+                </label>
+                <div id="edit-meal-macros-wrapper" class="grid-2">
+                    <div class="form-group">
+                        <label for="edit-meal-cal">Kalori</label>
+                        <input type="number" id="edit-meal-cal">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-meal-pro">Protein (g)</label>
+                        <input type="number" id="edit-meal-pro" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-meal-carb">Karb (g)</label>
+                        <input type="number" id="edit-meal-carb" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-meal-fat">Yağ (g)</label>
+                        <input type="number" id="edit-meal-fat" step="0.1">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <button type="button" id="close-edit-meal-btn" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST BİLDİRİM ALANI -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
