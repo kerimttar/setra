@@ -108,11 +108,14 @@
    ```bash
    npm run dev
    ```
+6. **Uygulamayı tarayıcıda açın:**
+   Tarayıcınızdan `http://localhost:3000` adresine gidin.
+
+
 
 
 DEMO:https://setra-kyfp.onrender.com/
-6. **Uygulamayı tarayıcıda açın:**
-   Tarayıcınızdan `http://localhost:3000` adresine gidin.
+
 
 
 
